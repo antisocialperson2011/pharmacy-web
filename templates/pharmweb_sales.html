@@ -1,0 +1,41 @@
+{% extends "pharmweb_base.html" %}
+{% block content %}
+<div class="bar">
+  <select id="period" aria-label="Период">
+    <option value="day">За сегодня</option>
+    <option value="week">За эту неделю</option>
+    <option value="month">За этот месяц</option>
+    <option value="year">За этот год</option>
+    <option value="all">За всё время</option>
+  </select>
+  <button id="undo">Отменить последнюю продажу</button>
+</div>
+<p id="summary"></p>
+<table id="report"></table>
+<a id="csv">Скачать для Excel (CSV)</a>
+<script>
+async function report() {
+  const period = $("period").value;
+  const r = await api("/api/reports/sales?period=" + period);
+  $("csv").href = "/api/reports/sales.csv?period=" + period;
+  $("summary").textContent = r.qty ? `Продано ${r.qty} шт. на ${r.total} ₽` : "Продаж за этот период нет";
+  const max = Math.max(...r.items.map(x => x.total));
+  $("report").replaceChildren(...r.items.map(x => {
+    const meter = el("div");
+    meter.className = "meter";
+    meter.style.width = 100 * x.total / max + "%";
+    return el("tr", el("td", x.name, meter), el("td", x.qty + " шт."), el("td", x.total + " ₽"));
+  }));
+}
+$("undo").onclick = async () => {
+  if (!confirm("Отменить последнюю продажу?")) return;
+  try {
+    const res = await api("/api/sales/undo", {});
+    $("msg").textContent = `Отменена продажа на ${res.total} ₽`;
+    await report();
+  } catch (e) { $("msg").textContent = e.message; }
+};
+$("period").onchange = report;
+report();
+</script>
+{% endblock %}

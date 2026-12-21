@@ -1,0 +1,19 @@
+{% extends "pharmweb_base.html" %}
+{% block content %}
+<form id="add">
+  <input name="name" placeholder="Название" required>
+  <input name="price" type="number" step="0.01" min="0.01" placeholder="Цена, ₽" required>
+  <button>Добавить</button>
+</form>
+<script>
+$("add").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await api("/api/medicines", {name: f.elements.name.value, price: +f.elements.price.value});
+    $("msg").textContent = "Добавлено. Количество пополните на странице «Склад».";
+    f.reset();
+  } catch (err) { $("msg").textContent = err.message; }
+};
+</script>
+{% endblock %}

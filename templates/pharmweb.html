@@ -1,0 +1,32 @@
+{% extends "pharmweb_base.html" %}
+{% block content %}
+<div class="bar"><input id="q" placeholder="Поиск лекарства"></div>
+<table id="stock"></table>
+<script>
+async function load() {
+  const items = await api("/api/stock?" + new URLSearchParams({q: $("q").value}));
+  $("stock").replaceChildren(...items.map(m => {
+    const qty = el("input");
+    Object.assign(qty, {type: "number", min: 1, value: 1, ariaLabel: "Количество"});
+    const button = (text, url, done) => {
+      const b = el("button", text);
+      b.onclick = async () => {
+        try {
+          const res = await api(url, {medicine_id: m.id, qty: +qty.value});
+          $("msg").textContent = res.total ? `${done} на ${res.total} ₽` : done;
+          await load();
+        } catch (e) { $("msg").textContent = e.message; }
+      };
+      return b;
+    };
+    const rest = el("td", m.qty + " шт.");
+    if (m.qty < 5) rest.className = "low";
+    return el("tr", el("td", m.name), el("td", m.price + " ₽"), rest,
+      el("td", qty, " ", button("Продать", "/api/sales", "Продано"), " ",
+         button("Принять", "/api/supplies", "Принято")));
+  }));
+}
+$("q").oninput = load;
+load();
+</script>
+{% endblock %}

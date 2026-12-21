@@ -1,0 +1,10 @@
+{% extends "pharmweb_base.html" %}
+{% block content %}
+<table id="low"></table>
+<script>
+api("/api/reports/low-stock").then(items => {
+  if (!items.length) $("msg").textContent = "Всего хватает";
+  $("low").replaceChildren(...items.map(x => el("tr", el("td", x.name), el("td", x.qty + " шт."))));
+});
+</script>
+{% endblock %}

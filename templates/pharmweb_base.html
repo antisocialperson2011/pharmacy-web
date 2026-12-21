@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аптека «Лирика»</title>
+<style>
+:root{--bg:#fff;--ink:#17302a;--line:#d5e2de;--accent:#0b6e55;--warn:#b3261e}
+body{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:720px;margin:auto;padding:24px}
+h1{color:var(--accent);margin:0 0 16px}
+input,select,button{font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px}
+button{background:var(--accent);color:#fff;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:16px 0}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+td input{width:64px}
+.low{color:var(--warn)}
+form,.bar{display:flex;gap:8px;flex-wrap:wrap}
+body{text-align:center}
+form,.bar{justify-content:center}
+ul{padding:0;list-style-position:inside}
+:root.dark{--bg:#10201c;--ink:#e3efeb;--line:#2e4a42;--accent:#2f9e7f;--warn:#ff8a80}
+input,select{background:var(--bg);color:var(--ink)}
+nav{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+a{color:var(--accent)}
+nav a[aria-current]{font-weight:700;text-decoration:none}
+.meter{height:6px;background:var(--accent);margin:auto}
+</style>
+</head>
+<body>
+<h1>Лирика</h1>
+<nav>
+{% for url, title in [("/", "Склад"), ("/sales", "Продажи"), ("/low", "Заканчивается"), ("/add", "Новое лекарство")] %}
+  <a href="{{ url }}" {% if request.path == url %}aria-current="page"{% endif %}>{{ title }}</a>
+{% endfor %}
+  <button id="theme" type="button">Сменить тему</button>
+</nav>
+<p id="msg" role="status"></p>
+<script>
+const $ = id => document.getElementById(id);
+async function api(url, body) {
+  const r = await fetch(url, body && {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+function el(tag, ...children) {
+  const node = document.createElement(tag);
+  node.append(...children);
+  return node;
+}
+const root = document.documentElement;
+try { root.classList.toggle("dark", localStorage.theme === "dark"); } catch (e) {}
+$("theme").onclick = () => {
+  const dark = root.classList.toggle("dark");
+  try { localStorage.theme = dark ? "dark" : "light"; } catch (e) {}
+};
+</script>
+{% block content %}{% endblock %}
+</body>
+</html>
