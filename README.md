@@ -12,18 +12,12 @@
 ## Требования
 Python 3.10 или новее.
 
-## Установка и запуск
-    python -m venv venv
-    source venv/bin/activate      # Windows: venv\Scripts\activate
-    pip install -r requirements.txt
-    python pharmweb.py
-
-На этом компьютере откройте http://127.0.0.1:5000.
+После запуска скрипта - откройте http://127.0.0.1:5000.
 
 ## Доступ по локальной сети
-1. Узнайте IP компьютера: `ipconfig` (Windows), `ip a` (Linux), `ipconfig getifaddr en0` (Mac, Wi-Fi).
-2. С другого устройства в той же сети откройте `http://IP-компьютера:5000`.
-3. Если не открывается, разрешите Python в брандмауэре для частных сетей и проверьте, что сеть не гостевая.
+1. Узнайте IP компьютера: откройте Командную строку и напишите `ipconfig`
+2. С другого устройства в той же сети откройте `http://{ip_address}:5000`, где `{ip_address}` - IP-адрес вашего компьютера.
+3. Если скрипт не открывается или не выполняет каких-либо действий, разрешите Python в брандмауэре для частных сетей и проверьте, что сеть не гостевая.
 
 ## Структура
     pharmweb/
@@ -39,23 +33,24 @@ Python 3.10 или новее.
         └── pharmweb_add.html       новое лекарство
 
 ## API
+Было реализовано API по следующим адресам
 | Метод | Адрес | Параметры |
-|---|---|---|
-| GET | /api/stock | q |
-| POST | /api/medicines | name, price |
-| POST | /api/supplies | medicine_id, qty |
-| POST | /api/sales | medicine_id, qty |
-| POST | /api/sales/undo | пустой JSON `{}` |
-| GET | /api/reports/low-stock | |
-| GET | /api/reports/sales | period: day, week, month, year, all |
-| GET | /api/reports/sales.csv | period |
+|---|---|---|---|
+| GET | /api/stock | q | Запрос наличия всех товаров |
+| POST | /api/medicines | name, price | Добавление товара (название и цена) |
+| POST | /api/supplies | medicine_id, qty | Добавление кол-во товара в наличие |
+| POST | /api/sales | medicine_id, qty | Списание товара в связи с продажей (ID препарата и кол-во) |
+| POST | /api/sales/undo | `{}` | Отмена списания товара |
+| GET | /api/reports/low-stock | name, qty | Запрос всех товаров, чей остаток <= `qty` |
+| GET | /api/reports/sales | period: day, week, month, year, all | Запросить отчет продаж на сайте по периодам |
+| GET | /api/reports/sales.csv | period | Запросить отчет в формате .csv по периодам |
 
-Пример продажи (Linux и Mac):
+Пример продажи:
 
-    curl -X POST http://127.0.0.1:5000/api/sales -H "Content-Type: application/json" -d '{"medicine_id":1,"qty":2}'
+    POST http://127.0.0.1:5000/api/sales -H "Content-Type: application/json" -d '{"medicine_id":1,"qty":2}'
 
 ## Данные
-Все данные лежат в `pharmweb.db`. Для резервной копии остановите сервер и скопируйте этот файл. Если его удалить, при запуске появится новая база с примерами.
+Все данные лежат в pharmweb.db. Для резервной копии остановите сервер и скопируйте этот файл. Если его удалить, при запуске появится новая база с примерами.
 
 ## Ограничения
-Авторизации нет, используется встроенный сервер Flask. Не открывайте сервис в интернет.
+Отсутствие системы аккаунтов, скрипт запускается и работает на личном ПК и локальной сети ПК. 
